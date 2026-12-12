@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Campus Mobility Study — Free E-Scooter Test Rides</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              200: '#99F6E4',
+              500: '#14B8A6',
+              600: '#0D9488',
+              700: '#0F766E',
+              800: '#115E59',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Base & Custom Utilities */
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide scrollbar for horizontal date pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* View Transitions */
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Ticket Scallop Cutouts */
+    .ticket-divider {
+      position: relative;
+      border-top: 2px dashed #CBD5E1;
+    }
+    .ticket-divider::before,
+    .ticket-divider::after {
+      content: '';
+      position: absolute;
+      top: -14px;
+      width: 26px;
+      height: 26px;
+      background-color: #F8FAFC;
+      border-radius: 9999px;
+      border: 1px solid #E2E8F0;
+    }
+    .ticket-divider::before {
+      left: -38px;
+      clip-path: inset(0 0 0 50%);
+    }
+    .ticket-divider::after {
+      right: -38px;
+      clip-path: inset(0 50% 0 0);
+    }
+
+    /* Slide-up Modal Animation */
+    .modal-sheet {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+    }
+    .modal-backdrop {
+      transition: opacity 0.25s ease;
+    }
+
+    /* Skeleton Pulse */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+
+    /* GPU-Accelerated Scroll-Linked Scooter Animation */
+    .scooter-gpu {
+      will-change: transform, opacity;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #heroScooterGroup,
+      #wheelRear,
+      #wheelFront,
+      #scooterSpeedLines,
+      #heroRoadDashes {
+        transform: none !important;
+        transition: none !important;
+      }
+      #scrollZipHint {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-12 selection:bg-brand-100 selection:text-brand-800">
+
+  <!-- =========================================================
+       PREVIEW MODE BANNER (Visible only when SCRIPT_URL is unset)
+       ========================================================= -->
+  <div id="previewBanner" class="hidden bg-slate-900 text-slate-100 text-xs sm:text-sm px-4 py-2.5">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-2 w-2 rounded-full bg-amber-400 shrink-0 animate-pulse"></span>
+        <span>
+          <strong class="font-semibold text-white">Interactive Preview Mode:</strong>
+          Showing sample slots. Paste your Google Apps Script URL into <code class="bg-slate-800 px-1.5 py-0.5 rounded text-brand-200">SCRIPT_URL</code> to go live.
+        </span>
+      </div>
+      <button id="dismissPreviewBtn" type="button" aria-label="Dismiss preview notice" class="text-slate-400 hover:text-white p-1 rounded-lg transition shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       STICKY TOP HEADER
+       ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shadow-brand-600/20 group-hover:bg-brand-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="6" cy="18" r="2.5"/>
+            <circle cx="18" cy="18" r="2.5"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 18H13l2.5-9.5H18M13 8.5h-2.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-sm font-extrabold tracking-tight text-slate-900 leading-tight">VoltCampus</div>
+          <div class="text-[11px] font-medium text-slate-500 leading-tight">Mobility Research Study</div>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1" aria-label="Primary Navigation">
+        <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+          Home
+        </button>
+        <button type="button" data-nav="safety" onclick="navigateTo('safety')" class="nav-link px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+          Safety &amp; Info
+        </button>
+        <button type="button" data-nav="book" onclick="navigateTo('book')" class="ml-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700 shadow-sm shadow-brand-600/20 transition flex items-center gap-1.5">
+          <span>Book Free Ride</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </button>
+      </nav>
+
+      <!-- Mobile Quick Action -->
+      <button type="button" onclick="navigateTo('book')" class="md:hidden px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-bold bg-brand-600 text-white hover:bg-brand-700 shadow-sm transition">
+        Book Now
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN CONTENT CONTAINER
+       ========================================================= -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-10">
+
+    <!-- =======================================================
+         VIEW 1: LANDING PAGE ('home')
+         ======================================================= -->
+    <section id="view-home" class="view-section active space-y-12 sm:space-y-16">
+
+      <!-- Hero Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <!-- Hero Copy (Order 2 on mobile, Order 1 on desktop) -->
+        <div class="lg:col-span-7 order-2 lg:order-1 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-200/80 text-brand-700 text-xs font-bold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-brand-600 animate-pulse"></span>
+            Live Research Study · Limited Free Slots
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
+            Test Ride the Future of <span class="text-brand-600">Campus Mobility</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+            Join our university micromobility study. Enjoy a guided 30-minute electric scooter test ride on our closed campus track—100% free, with helmet and safety briefing included.
+          </p>
+
+          <!-- Live Next Available Slot Pill -->
+          <div id="nextSlotPill" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 shadow-sm text-xs sm:text-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+            <span class="text-slate-500 font-medium">Next available:</span>
+            <span id="nextSlotText" class="font-bold text-slate-900">Checking live slots...</span>
+          </div>
+
+          <!-- Primary & Secondary CTAs -->
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <button type="button" onclick="navigateTo('book')" class="min-h-[48px] px-6 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm sm:text-base shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2">
+              <span>Book Your Free Ride</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+            <button type="button" onclick="navigateTo('safety')" class="min-h-[48px] px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm sm:text-base border border-slate-200 shadow-sm transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <span>Safety &amp; Study Info</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Visual Card (Order 1 on mobile, Order 2 on desktop) -->
+        <div class="lg:col-span-5 order-1 lg:order-2">
+          <div class="relative rounded-3xl bg-gradient-to-br from-brand-50 via-teal-50/70 to-emerald-100/70 border border-brand-200/70 p-5 sm:p-7 shadow-sm overflow-hidden">
+            <!-- Subtle decorative studio rings -->
+            <div class="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-brand-200/30 blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-10 -left-10 w-40 h-40 rounded-full bg-teal-300/20 blur-2xl pointer-events-none"></div>
+
+            <!-- Interactive Scroll-Linked E-Scooter Showcase -->
+            <div class="relative z-10 aspect-[4/3] w-full flex items-center justify-center overflow-hidden rounded-2xl bg-white/55 backdrop-blur-xs border border-white/80">
+              <svg id="heroScooterSvg" viewBox="0 0 380 260" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustrated electric scooter on a campus test track">
+                <defs>
+                  <linearGradient id="beamGrad" x1="258" y1="78" x2="355" y2="78" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#14B8A6" stop-opacity="0.65"/>
+                    <stop offset="1" stop-color="#14B8A6" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="speedLineGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#14B8A6" stop-opacity="0"/>
+                    <stop offset="100%" stop-color="#0D9488" stop-opacity="0.85"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Minimalist Road Track Base -->
+                <rect x="0" y="218" width="380" height="42" fill="#F1F5F9" fill-opacity="0.85"/>
+                <line x1="0" y1="218" x2="380" y2="218" stroke="#CBD5E1" stroke-width="1.5"/>
+
+                <!-- Parallax Road Lane Dashes -->
+                <g id="heroRoadDashes" class="scooter-gpu">
+                  <rect x="16" y="236" width="34" height="4" rx="2" fill="#94A3B8" fill-opacity="0.45"/>
+                  <rect x="86" y="236" width="34" height="4" rx="2" fill="#94A3B8" fill-opacity="0.45"/>
+                  <rect x="156" y="236" width="34" height="4" rx="2" fill="#94A3B8" fill-opacity="0.45"/>
+                  <rect x="226" y="236" width="34" height="4" rx="2" fill="#94A3B8" fill-opacity="0.45"/>
+                  <rect x="296" y="236" width="34" height="4" rx="2" fill="#94A3B8" fill-opacity="0.45"/>
+                  <rect x="366" y="236" width="34" height="4" rx="2" fill="#94A3B8" fill-opacity="0.45"/>
+                  <rect x="436" y="236" width="34" height="4" rx="2" fill="#94A3B8" fill-opacity="0.45"/>
+                </g>
+
+                <!-- Dynamic Speed Lines & Motion Sparks (Fade in & stretch on scroll) -->
+                <g id="scooterSpeedLines" class="scooter-gpu" style="opacity: 0; transform-origin: 90px 150px;">
+                  <rect x="12" y="102" width="76" height="4" rx="2" fill="url(#speedLineGrad)"/>
+                  <rect x="26" y="128" width="64" height="3" rx="1.5" fill="url(#speedLineGrad)"/>
+                  <rect x="8" y="158" width="84" height="4" rx="2" fill="url(#speedLineGrad)"/>
+                  <rect x="34" y="186" width="54" height="3" rx="1.5" fill="url(#speedLineGrad)"/>
+                  <!-- Electric Teal Motion Sparks -->
+                  <circle cx="52" cy="116" r="2.8" fill="#14B8A6"/>
+                  <circle cx="32" cy="144" r="2.2" fill="#2DD4BF"/>
+                  <circle cx="66" cy="172" r="2.5" fill="#0D9488"/>
+                </g>
+
+                <!-- Animated E-Scooter Group -->
+                <g id="heroScooterGroup" class="scooter-gpu" style="transform-origin: 185px 192px;">
+                  <!-- Ground Shadow -->
+                  <ellipse cx="185" cy="221" rx="116" ry="8" fill="#0F766E" fill-opacity="0.14"/>
+
+                  <!-- Rear Wheel (with spokes for visible spin) -->
+                  <g id="wheelRear" class="scooter-gpu" style="transform-origin: 96px 192px;">
+                    <circle cx="96" cy="192" r="26" fill="#0F172A"/>
+                    <circle cx="96" cy="192" r="16" fill="#334155"/>
+                    <line x1="96" y1="176" x2="96" y2="208" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="80" y1="192" x2="112" y2="192" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="96" cy="192" r="6.5" fill="#14B8A6"/>
+                  </g>
+
+                  <!-- Front Wheel (with spokes for visible spin) -->
+                  <g id="wheelFront" class="scooter-gpu" style="transform-origin: 274px 192px;">
+                    <circle cx="274" cy="192" r="26" fill="#0F172A"/>
+                    <circle cx="274" cy="192" r="16" fill="#334155"/>
+                    <line x1="274" y1="176" x2="274" y2="208" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="258" y1="192" x2="290" y2="192" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="274" cy="192" r="6.5" fill="#14B8A6"/>
+                  </g>
+
+                  <!-- Rear Fender & Brake Light -->
+                  <path d="M68 182C72 162 92 155 112 163" stroke="#0D9488" stroke-width="7.5" stroke-linecap="round"/>
+                  <circle cx="71" cy="176" r="3" fill="#FB7185"/>
+
+                  <!-- Deck / Footboard -->
+                  <rect x="100" y="177" width="142" height="17" rx="8.5" fill="#0F172A"/>
+                  <rect x="112" y="182" width="118" height="5" rx="2.5" fill="#14B8A6"/>
+
+                  <!-- Front Fork & Stem -->
+                  <path d="M274 192L244 74" stroke="#0F172A" stroke-width="10.5" stroke-linecap="round"/>
+                  <path d="M236 182L254 128" stroke="#0D9488" stroke-width="11" stroke-linecap="round"/>
+                  <path d="M252 108L246 84" stroke="#2DD4BF" stroke-width="4.5" stroke-linecap="round"/>
+
+                  <!-- Soft Glowing Headlight Beam -->
+                  <path id="headlightBeam" d="M258 78L352 54L348 102L258 84Z" fill="url(#beamGrad)"/>
+
+                  <!-- Headlight Unit -->
+                  <rect x="238" y="70" width="22" height="14" rx="7" fill="#0F172A"/>
+                  <circle cx="256" cy="77" r="4" fill="#CCFBF1"/>
+
+                  <!-- Handlebars -->
+                  <path d="M216 68H254" stroke="#0F172A" stroke-width="9.5" stroke-linecap="round"/>
+                  <path d="M212 68H226" stroke="#0D9488" stroke-width="11.5" stroke-linecap="round"/>
+                </g>
+              </svg>
+
+              <!-- Subtle Scroll Hint Pill (Fades out once scrolling begins) -->
+              <div id="scrollZipHint" class="scooter-gpu absolute bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-900/80 backdrop-blur text-white text-[11px] font-semibold flex items-center gap-1.5 shadow-sm transition-opacity duration-300 pointer-events-none">
+                <span>Scroll to see it zip</span>
+                <svg class="w-3 h-3 animate-bounce" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </div>
+
+            <!-- Floating Stat Pills -->
+            <div class="relative z-10 mt-4 flex flex-wrap items-center justify-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur text-slate-800 text-xs font-bold shadow-sm border border-white">
+                <svg class="w-3.5 h-3.5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                30 Min Ride
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur text-slate-800 text-xs font-bold shadow-sm border border-white">
+                <svg class="w-3.5 h-3.5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                Helmet Included
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-600 text-white text-xs font-bold shadow-sm">
+                100% Free
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- What to Expect: 4-Card Bento Grid -->
+      <div class="space-y-5">
+        <div class="flex items-end justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-brand-600 mb-1">What to Expect</p>
+            <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Designed for a safe, fun session</h2>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:border-brand-200 transition">
+            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-1.5">Guided 30-Min Session</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Test acceleration, braking, and cornering on a smooth, traffic-free campus loop.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:border-brand-200 transition">
+            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-1.5">Safety Gear Provided</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Sanitized certified helmets and optional reflective vests are provided at check-in.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:border-brand-200 transition">
+            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-1.5">3-Min Post-Ride Survey</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Share quick impressions on comfort, stability, and campus commuting utility.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:border-brand-200 transition">
+            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-1.5">Research Impact</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Your anonymized feedback directly shapes sustainable campus transport policy.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- How It Works: 3-Step Flow -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-brand-600 mb-1">How It Works</p>
+        <h2 class="text-2xl font-extrabold tracking-tight text-slate-900 mb-6">From booking to riding in 3 simple steps</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="flex gap-4 items-start">
+            <div class="w-10 h-10 rounded-2xl bg-brand-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">1</div>
+            <div>
+              <h3 class="font-bold text-slate-900 mb-1">Reserve a Slot</h3>
+              <p class="text-sm text-slate-600">Pick an open 30-minute time window and receive your instant digital pass.</p>
+            </div>
+          </div>
+
+          <div class="flex gap-4 items-start">
+            <div class="w-10 h-10 rounded-2xl bg-brand-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">2</div>
+            <div>
+              <h3 class="font-bold text-slate-900 mb-1">5-Min Safety Check-In</h3>
+              <p class="text-sm text-slate-600">Arrive 5 minutes early, get fitted with a helmet, and learn the scooter controls.</p>
+            </div>
+          </div>
+
+          <div class="flex gap-4 items-start">
+            <div class="w-10 h-10 rounded-2xl bg-brand-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">3</div>
+            <div>
+              <h3 class="font-bold text-slate-900 mb-1">Ride &amp; Share Feedback</h3>
+              <p class="text-sm text-slate-600">Enjoy the test track at your own pace, then complete a 3-minute tablet survey.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Location & FAQ Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Location & Schedule Card -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              Location &amp; Check-In
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Engineering Quad — South Plaza</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Look for the teal <strong>VoltCampus Research Canopy</strong> next to the main bicycle racks. Our marshals will verify your Booking ID on-site.
+            </p>
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70 space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Arrival Time</span>
+                <span class="font-semibold text-slate-900">5 mins before slot</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Footwear Required</span>
+                <span class="font-semibold text-slate-900">Closed-toe shoes</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">ID Required</span>
+                <span class="font-semibold text-slate-900">Student / Gov ID</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="navigateTo('book')" class="w-full min-h-[46px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+            View Available Times
+          </button>
+        </div>
+
+        <!-- Interactive FAQ Accordion -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-bold uppercase tracking-wider text-brand-600 mb-1">FAQ</p>
+          <h3 class="text-xl font-extrabold text-slate-900 mb-4">Common Questions</h3>
+
+          <div class="divide-y divide-slate-200/80" id="faqList">
+            <!-- FAQ 1 -->
+            <div class="faq-item py-3.5 first:pt-0">
+              <button type="button" class="faq-trigger w-full flex items-center justify-between gap-4 text-left min-h-[44px]" aria-expanded="false">
+                <span class="font-bold text-sm sm:text-base text-slate-900">Do I need prior e-scooter experience?</span>
+                <svg class="faq-icon w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-content hidden pt-2 pb-1 text-sm text-slate-600 leading-relaxed">
+                Not at all! First-time riders are especially welcome. Our marshals start every session with a 5-minute hands-on orientation covering throttle, braking, and balance in a beginner-friendly low-speed mode.
+              </div>
+            </div>
+
+            <!-- FAQ 2 -->
+            <div class="faq-item py-3.5">
+              <button type="button" class="faq-trigger w-full flex items-center justify-between gap-4 text-left min-h-[44px]" aria-expanded="false">
+                <span class="font-bold text-sm sm:text-base text-slate-900">What should I wear or bring?</span>
+                <svg class="faq-icon w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-content hidden pt-2 pb-1 text-sm text-slate-600 leading-relaxed">
+                Please wear closed-toe shoes (sneakers or flats—no flip-flops or heels) and bring a valid campus or government photo ID. We supply sanitized helmets and have a secure cubby for backpacks during your ride.
+              </div>
+            </div>
+
+            <!-- FAQ 3 -->
+            <div class="faq-item py-3.5">
+              <button type="button" class="faq-trigger w-full flex items-center justify-between gap-4 text-left min-h-[44px]" aria-expanded="false">
+                <span class="font-bold text-sm sm:text-base text-slate-900">Is my personal data kept private?</span>
+                <svg class="faq-icon w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-content hidden pt-2 pb-1 text-sm text-slate-600 leading-relaxed">
+                Yes. Your name, email, and phone number are used strictly to manage your booking and send weather updates if needed. All post-ride survey responses are completely anonymized before analysis.
+              </div>
+            </div>
+
+            <!-- FAQ 4 -->
+            <div class="faq-item py-3.5 last:pb-0">
+              <button type="button" class="faq-trigger w-full flex items-center justify-between gap-4 text-left min-h-[44px]" aria-expanded="false">
+                <span class="font-bold text-sm sm:text-base text-slate-900">How do I reschedule or cancel?</span>
+                <svg class="faq-icon w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-content hidden pt-2 pb-1 text-sm text-slate-600 leading-relaxed">
+                If your plans change, simply email our study coordinator (listed on the Safety &amp; Info page) with your Booking ID so we can release your scooter for another participant.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 2: SAFETY & DISCLAIMER PAGE ('safety')
+         ======================================================= -->
+    <section id="view-safety" class="view-section space-y-6 max-w-3xl mx-auto">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">
+          Participant Information &amp; Terms
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Safety Rules &amp; Study Disclaimer</h1>
+        <p class="text-sm sm:text-base text-slate-600">Please review these guidelines before booking your free test ride. Your safety and informed consent are our top priority.</p>
+      </div>
+
+      <!-- Reusable Safety Content Container (also cloned into Step 3 Modal) -->
+      <div id="safetyContentSource" class="space-y-4">
+        <!-- (a) Study Purpose -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-700 text-xs font-extrabold flex items-center justify-center">A</span>
+            Study Purpose &amp; Voluntary Participation
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            This test ride is part of an academic research study evaluating electric micromobility usability, comfort, and safety perception on campus. Participation is 100% voluntary and free of charge. You may pause or end your ride at any moment without penalty.
+          </p>
+        </div>
+
+        <!-- (b) Rider Eligibility & Dress Code -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-700 text-xs font-extrabold flex items-center justify-center">B</span>
+            Rider Eligibility &amp; Dress Code
+          </h2>
+          <ul class="text-sm text-slate-600 space-y-1.5 list-disc pl-5 leading-relaxed">
+            <li>Participants must be <strong>18 years or older</strong> and present a valid student or government photo ID at check-in.</li>
+            <li><strong>Closed-toe shoes</strong> are strictly required (no sandals, flip-flops, or high heels).</li>
+            <li><strong>Single rider only</strong>—no passengers, heavy loose bags, or riding under the influence of alcohol/medication that impairs balance.</li>
+          </ul>
+        </div>
+
+        <!-- (c) On-Track Safety Rules -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-700 text-xs font-extrabold flex items-center justify-center">C</span>
+            On-Track Safety Rules
+          </h2>
+          <ul class="text-sm text-slate-600 space-y-1.5 list-disc pl-5 leading-relaxed">
+            <li>A <strong>sanitized helmet is mandatory</strong> and must remain securely buckled throughout the ride (provided free on-site).</li>
+            <li>Remain strictly within the coned <strong>designated test track boundaries</strong> and follow all marshal hand signals.</li>
+            <li><strong>No mobile phone use</strong> or headphones while operating the scooter. Keep both hands on the handlebars.</li>
+          </ul>
+        </div>
+
+        <!-- (d) Assumption of Risk & Liability Waiver -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-amber-200/80 bg-amber-50/30 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold flex items-center justify-center">D</span>
+            Assumption of Risk &amp; Liability Waiver
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Operating a two-wheeled electric scooter carries inherent risks of minor falls or collisions. By booking and participating, you acknowledge these risks, agree to operate the vehicle responsibly within your comfort level, and release the research team and host institution from liability for injuries resulting from failure to follow safety instructions.
+          </p>
+        </div>
+
+        <!-- (e) Data Privacy -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-700 text-xs font-extrabold flex items-center justify-center">E</span>
+            Data Privacy &amp; Confidentiality
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Your contact information (name, email, phone) is stored securely for slot scheduling and operational reminders only, and is never shared with third-party marketers. Post-ride survey feedback is anonymized and aggregated for academic publication.
+          </p>
+        </div>
+
+        <!-- (f) Study Coordinator Contact -->
+        <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-brand-200 mb-1">Study Coordinator Contact</p>
+            <p class="text-sm font-semibold text-white">Mobility Research Lab · Department of Transportation</p>
+            <p class="text-xs text-slate-300 mt-1">Questions or cancellations? Reach out with your Booking ID.</p>
+          </div>
+          <div class="text-xs sm:text-sm space-y-1 sm:text-right shrink-0">
+            <div class="font-semibold text-white">mobility-study@university.edu</div>
+            <div class="text-slate-300">+91 98765 00000 (9 AM – 6 PM)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom CTA -->
+      <div class="pt-2">
+        <button type="button" onclick="navigateTo('book')" class="w-full min-h-[52px] px-6 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm sm:text-base shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2">
+          <span>I Have Read &amp; Understood — Book a Slot</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 3: 3-STEP BOOKING FLOW ('book')
+         ======================================================= -->
+    <section id="view-book" class="view-section max-w-2xl mx-auto space-y-6">
+      <!-- Header & 3-Step Visual Stepper -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Book Your Test Ride</h1>
+          <span id="stepCounterLabel" class="text-xs font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-full">Step 1 of 3</span>
+        </div>
+
+        <!-- Stepper Bar -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="stepper-1" onclick="goToBookingStep(1)" class="flex items-center gap-2 p-2 rounded-xl text-left transition">
+              <span class="step-num w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0">1</span>
+              <span class="step-label text-xs font-bold truncate">Choose Slot</span>
+            </button>
+            <button type="button" id="stepper-2" onclick="goToBookingStep(2)" class="flex items-center gap-2 p-2 rounded-xl text-left transition">
+              <span class="step-num w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0">2</span>
+              <span class="step-label text-xs font-bold truncate">Rider Details</span>
+            </button>
+            <button type="button" id="stepper-3" onclick="goToBookingStep(3)" class="flex items-center gap-2 p-2 rounded-xl text-left transition">
+              <span class="step-num w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0">3</span>
+              <span class="step-label text-xs font-bold truncate">Confirm</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Alert Banner -->
+      <div id="bookingAlert" class="hidden rounded-2xl p-4 text-sm font-medium border flex items-start gap-3"></div>
+
+      <!-- STEP 1: CHOOSE SLOT -->
+      <div id="booking-step-1" class="space-y-5">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Select a Date &amp; Time</h2>
+              <p class="text-xs text-slate-500">Live availability updates automatically</p>
+            </div>
+            <button id="refreshSlotsBtn" type="button" class="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
+              <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+
+          <!-- Horizontal Scrollable Date Selector Pills -->
+          <div id="datePillsContainer" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Time Slots Grid -->
+          <div id="timeSlotsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Desktop Continue Button -->
+        <div class="hidden md:flex justify-end">
+          <button id="step1ContinueDesktop" type="button" onclick="goToBookingStep(2)" disabled class="min-h-[48px] px-7 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+            <span>Continue to Details</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: RIDER DETAILS -->
+      <div id="booking-step-2" class="hidden space-y-5">
+        <!-- Selected Slot Summary Banner -->
+        <div class="bg-brand-50 border border-brand-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold uppercase tracking-wider text-brand-700">Selected Slot</div>
+              <div id="step2SlotSummary" class="text-sm font-extrabold text-slate-900 truncate">—</div>
+            </div>
+          </div>
+          <button type="button" onclick="goToBookingStep(1)" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-brand-200 text-xs font-bold text-brand-700 hover:bg-brand-100 transition shrink-0">
+            Change
+          </button>
+        </div>
+
+        <!-- Rider Details Form -->
+        <form id="riderDetailsForm" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="riderName" class="block text-xs font-bold text-slate-700">Full Name <span class="text-rose-500">*</span></label>
+              <input type="text" id="riderName" required autocomplete="name" placeholder="e.g. Alex Sharma" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15 outline-none text-sm transition" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="riderPhone" class="block text-xs font-bold text-slate-700">Phone Number <span class="text-rose-500">*</span></label>
+              <input type="tel" id="riderPhone" required autocomplete="tel" placeholder="+91 98765 43210" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15 outline-none text-sm transition" />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="riderEmail" class="block text-xs font-bold text-slate-700">Email Address <span class="text-rose-500">*</span></label>
+            <input type="email" id="riderEmail" required autocomplete="email" placeholder="alex@university.edu" class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15 outline-none text-sm transition" />
+          </div>
+
+          <!-- Experience Level Pill Selector -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-700">E-Scooter Experience Level</label>
+            <div class="grid grid-cols-3 gap-2" id="experiencePills">
+              <button type="button" data-exp="First-Timer" class="exp-pill min-h-[44px] px-2 py-2 rounded-xl border-2 border-brand-600 bg-brand-50 text-brand-800 text-xs font-bold transition">
+                First-Timer
+              </button>
+              <button type="button" data-exp="Occasional" class="exp-pill min-h-[44px] px-2 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-xs font-bold transition">
+                Occasional
+              </button>
+              <button type="button" data-exp="Regular Rider" class="exp-pill min-h-[44px] px-2 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-xs font-bold transition">
+                Regular Rider
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="riderNotes" class="block text-xs font-bold text-slate-700">Additional Notes <span class="font-normal text-slate-400">(Optional)</span></label>
+            <textarea id="riderNotes" rows="2" placeholder="Any questions or helmet size preference?" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15 outline-none text-sm transition resize-none"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-2">
+            <button type="button" onclick="goToBookingStep(1)" class="min-h-[46px] px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm transition">
+              Back
+            </button>
+            <button type="submit" class="flex-1 sm:flex-none min-h-[46px] px-7 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <span>Review &amp; Confirm</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEP 3: WAIVER & CONFIRM -->
+      <div id="booking-step-3" class="hidden space-y-5">
+        <!-- Summary Card -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">Booking Summary</h2>
+            <button type="button" onclick="goToBookingStep(2)" class="text-xs font-bold text-brand-600 hover:text-brand-700">Edit Details</button>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div>
+              <div class="text-xs text-slate-500">Date &amp; Time</div>
+              <div id="summaryDateTime" class="font-bold text-slate-900 mt-0.5">—</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">Rider</div>
+              <div id="summaryRider" class="font-bold text-slate-900 mt-0.5">—</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">Contact</div>
+              <div id="summaryContact" class="font-medium text-slate-700 mt-0.5 truncate">—</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">Experience</div>
+              <div id="summaryExp" class="font-medium text-slate-700 mt-0.5">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Consent & Safety Checklist -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-slate-900">Safety &amp; Research Consent</h2>
+            <button type="button" onclick="openSafetyModal()" class="text-xs font-bold text-brand-600 hover:text-brand-700 underline underline-offset-2">
+              Read Full Terms
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-brand-300 bg-slate-50/50 cursor-pointer transition">
+              <input type="checkbox" id="consentResearch" class="mt-0.5 w-5 h-5 rounded accent-brand-600 shrink-0" />
+              <span class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <strong>Research Consent:</strong> I voluntarily agree to participate in this e-scooter test ride study and complete the 3-minute anonymized post-ride survey.
+              </span>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-brand-300 bg-slate-50/50 cursor-pointer transition">
+              <input type="checkbox" id="consentSafety" class="mt-0.5 w-5 h-5 rounded accent-brand-600 shrink-0" />
+              <span class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <strong>Safety &amp; Liability Waiver:</strong> I confirm I am 18+, will wear closed-toe shoes and the provided helmet, and have read the on-track safety rules and assumption of risk.
+              </span>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-2">
+            <button type="button" onclick="goToBookingStep(2)" class="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm transition">
+              Back
+            </button>
+            <button id="confirmBookingBtn" type="button" onclick="submitBooking()" class="flex-1 min-h-[48px] px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2">
+              <span id="confirmBtnText">Confirm Free Booking</span>
+              <svg id="confirmSpinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 4: CONFIRMATION DIGITAL BOARDING PASS ('pass')
+         ======================================================= -->
+    <section id="view-pass" class="view-section max-w-md mx-auto pt-2">
+      <div class="text-center mb-6 space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900">You're All Set!</h1>
+        <p class="text-sm text-slate-600">Save your digital pass below and show it at check-in.</p>
+      </div>
+
+      <!-- Digital Boarding Pass Card -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-200/60 overflow-hidden">
+        <!-- Top Teal Header -->
+        <div class="bg-gradient-to-r from-brand-600 to-brand-700 px-6 py-5 text-white flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-widest text-brand-100">Test Ride Pass</div>
+            <div class="text-lg font-extrabold tracking-tight">VoltCampus Study</div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-bold">Confirmed</span>
+        </div>
+
+        <!-- Pass Body -->
+        <div class="p-6 space-y-5">
+          <!-- Booking ID Box -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Booking ID</div>
+              <div id="passBookingId" class="text-2xl font-extrabold tracking-wider text-slate-900 font-mono">ES-000000</div>
+            </div>
+            <button type="button" onclick="copyBookingId()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-brand-500 text-xs font-bold text-slate-700 hover:text-brand-700 shadow-sm transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>Copy ID</span>
+            </button>
+          </div>
+
+          <!-- Ticket Details -->
+          <div class="grid grid-cols-2 gap-4 text-sm">
+            <div class="col-span-2">
+              <div class="text-xs text-slate-400 font-medium">Rider Name</div>
+              <div id="passRiderName" class="font-bold text-slate-900 text-base mt-0.5">—</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400 font-medium">Date</div>
+              <div id="passDate" class="font-bold text-slate-900 mt-0.5">—</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400 font-medium">Time Slot</div>
+              <div id="passTime" class="font-bold text-slate-900 mt-0.5">—</div>
+            </div>
+          </div>
+
+          <!-- Scalloped Dashed Divider -->
+          <div class="ticket-divider my-2"></div>
+
+          <!-- Check-In Reminder -->
+          <div class="flex items-start gap-3 text-xs text-slate-600 bg-brand-50/70 p-3.5 rounded-2xl border border-brand-100">
+            <svg class="w-4 h-4 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Please arrive <strong>5 minutes early</strong> at Engineering Quad — South Plaza with closed-toe shoes and a photo ID.</span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="space-y-2.5 pt-1">
+            <button type="button" onclick="downloadCalendarInvite()" class="w-full min-h-[46px] px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>Add to Calendar (.ics)</span>
+            </button>
+            <button type="button" onclick="navigateTo('home')" class="w-full min-h-[46px] px-4 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-sm transition">
+              Back to Home
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       STICKY MOBILE CONTINUE BAR (Step 1 of Booking only)
+       ========================================================= -->
+  <div id="mobileStep1Bar" class="hidden md:hidden fixed bottom-[68px] left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 shadow-lg">
+    <div class="flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Selected</div>
+        <div id="mobileSelectedSlotText" class="text-xs font-extrabold text-slate-900 truncate">No slot selected</div>
+      </div>
+      <button id="step1ContinueMobile" type="button" onclick="goToBookingStep(2)" disabled class="min-h-[44px] px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 text-white font-bold text-sm shrink-0 transition">
+        Continue
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MOBILE BOTTOM NAVIGATION BAR
+       ========================================================= -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-[env(safe-area-inset-bottom)]" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-3 h-[68px]">
+      <button type="button" data-mobile-nav="home" onclick="navigateTo('home')" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[11px] font-bold">Home</span>
+      </button>
+
+      <button type="button" data-mobile-nav="book" onclick="navigateTo('book')" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="text-[11px] font-bold">Book</span>
+      </button>
+
+      <button type="button" data-mobile-nav="safety" onclick="navigateTo('safety')" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        <span class="text-[11px] font-bold">Safety Info</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       SLIDE-UP SAFETY MODAL (Accessible from Step 3 without losing state)
+       ========================================================= -->
+  <div id="safetyModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+    <div onclick="closeSafetyModal()" class="modal-backdrop absolute inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
+    <div class="modal-sheet relative z-10 w-full max-w-2xl max-h-[85vh] bg-slate-50 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-white px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <h3 class="font-extrabold text-slate-900 text-base">Safety Rules &amp; Study Disclaimer</h3>
+        <button type="button" onclick="closeSafetyModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="safetyModalBody" class="p-5 overflow-y-auto space-y-4">
+        <!-- Cloned from safetyContentSource -->
+      </div>
+      <div class="bg-white px-5 py-3.5 border-t border-slate-200 shrink-0">
+        <button type="button" onclick="closeSafetyModal()" class="w-full min-h-[44px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition">
+          Back to Booking
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOAST NOTIFICATION
+       ========================================================= -->
+  <div id="toast" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-300 translate-y-[-8px]">
+    <div class="bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+      <svg class="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      <span id="toastText">Copied!</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC
+       ========================================================= -->
+  <script>
+    // =========================================================
+    // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL BELOW
+    // =========================================================
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwnzoPAdW_kc0zJxzluDJBH1fhMIY-Bm4F9s_5NXWaiaL7sHfSa7FHaOhMPmTfYvKGeWw/exec';
+
+    const IS_PREVIEW_MODE = !SCRIPT_URL || SCRIPT_URL.includes('PASTE_YOUR_APPS_SCRIPT');
+
+    // Interactive Preview Mode Sample Data
+    let previewSlots = [
+      { id: 'S1', date: 'Dec 15, 2026', time: '09:00 AM - 09:30 AM', capacity: 2, booked: 2, remaining: 0 },
+      { id: 'S2', date: 'Dec 15, 2026', time: '09:30 AM - 10:00 AM', capacity: 2, booked: 1, remaining: 1 },
+      { id: 'S3', date: 'Dec 15, 2026', time: '10:00 AM - 10:30 AM', capacity: 3, booked: 1, remaining: 2 },
+      { id: 'S4', date: 'Dec 15, 2026', time: '04:00 PM - 04:30 PM', capacity: 3, booked: 0, remaining: 3 },
+      { id: 'S5', date: 'Dec 16, 2026', time: '09:00 AM - 09:30 AM', capacity: 2, booked: 0, remaining: 2 },
+      { id: 'S6', date: 'Dec 16, 2026', time: '09:30 AM - 10:00 AM', capacity: 2, booked: 1, remaining: 1 },
+      { id: 'S7', date: 'Dec 16, 2026', time: '04:30 PM - 05:00 PM', capacity: 3, booked: 0, remaining: 3 },
+      { id: 'S8', date: 'Dec 17, 2026', time: '10:00 AM - 10:30 AM', capacity: 3, booked: 0, remaining: 3 },
+      { id: 'S9', date: 'Dec 17, 2026', time: '10:30 AM - 11:00 AM', capacity: 2, booked: 0, remaining: 2 }
+    ];
+
+    // App State
+    const state = {
+      currentView: 'home',
+      bookingStep: 1,
+      slots: [],
+      isLoadingSlots: false,
+      selectedDate: null,
+      selectedSlot: null,
+      experience: 'First-Timer',
+      lastConfirmedBooking: null
+    };
+
+    // =========================================================
+    // NAVIGATION & VIEW MANAGEMENT
+    // =========================================================
+    function navigateTo(viewName) {
+      state.currentView = viewName;
+
+      // Toggle views
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.toggle('active', sec.id === `view-${viewName}`);
+      });
+
+      // Update Desktop Nav styling
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const isActive = btn.dataset.nav === viewName;
+        btn.classList.toggle('bg-brand-50', isActive);
+        btn.classList.toggle('text-brand-700', isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+      });
+
+      // Update Mobile Bottom Nav styling
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.mobileNav === viewName;
+        btn.classList.toggle('text-brand-600', isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+      });
+
+      // Show/hide mobile Step 1 sticky bar
+      updateMobileStep1Bar();
+
+      // Scroll to top smoothly
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Refresh slots when entering booking view
+      if (viewName === 'book' && state.slots.length === 0) {
+        loadSlots();
+      }
+    }
+
+    function goToBookingStep(step) {
+      clearBookingAlert();
+
+      // Guardrails
+      if (step === 2 && !state.selectedSlot) {
+        showBookingAlert('Please select an available time slot first.', 'error');
+        return;
+      }
+      if (step === 3) {
+        const form = document.getElementById('riderDetailsForm');
+        if (!state.selectedSlot) {
+          goToBookingStep(1);
+          return;
+        }
+        if (!form.checkValidity()) {
+          goToBookingStep(2);
+          form.reportValidity();
+          return;
+        }
+        populateStep3Summary();
+      }
+
+      state.bookingStep = step;
+      document.getElementById('stepCounterLabel').textContent = `Step ${step} of 3`;
+
+      // Toggle step panels
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`booking-step-${n}`).classList.toggle('hidden', n !== step);
+        const btn = document.getElementById(`stepper-${n}`);
+        const num = btn.querySelector('.step-num');
+        const lbl = btn.querySelector('.step-label');
+
+        if (n === step) {
+          btn.className = 'flex items-center gap-2 p-2 rounded-xl text-left bg-brand-50 transition';
+          num.className = 'step-num w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 bg-brand-600 text-white';
+          lbl.className = 'step-label text-xs font-bold truncate text-brand-800';
+        } else if (n < step) {
+          btn.className = 'flex items-center gap-2 p-2 rounded-xl text-left hover:bg-slate-50 transition';
+          num.className = 'step-num w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 bg-emerald-100 text-emerald-700';
+          lbl.className = 'step-label text-xs font-bold truncate text-slate-700';
+        } else {
+          btn.className = 'flex items-center gap-2 p-2 rounded-xl text-left opacity-60 transition';
+          num.className = 'step-num w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 bg-slate-200 text-slate-600';
+          lbl.className = 'step-label text-xs font-bold truncate text-slate-500';
+        }
+      });
+
+      if (step === 2 && state.selectedSlot) {
+        document.getElementById('step2SlotSummary').textContent = `${state.selectedSlot.date} · ${state.selectedSlot.time}`;
+      }
+
+      updateMobileStep1Bar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateMobileStep1Bar() {
+      const bar = document.getElementById('mobileStep1Bar');
+      const show = state.currentView === 'book' && state.bookingStep === 1;
+      bar.classList.toggle('hidden', !show);
+    }
+
+    // =========================================================
+    // FETCH & RENDER SLOTS
+    // =========================================================
+    async function loadSlots() {
+      state.isLoadingSlots = true;
+      clearBookingAlert();
+      renderLoadingSkeletons();
+
+      const refreshBtn = document.getElementById('refreshSlotsBtn');
+      const refreshIcon = document.getElementById('refreshIcon');
+      refreshBtn.disabled = true;
+      refreshIcon.classList.add('animate-spin');
+
+      try {
+        let fetchedSlots = [];
+
+        if (IS_PREVIEW_MODE) {
+          // Simulate realistic network latency in preview mode
+          await new Promise(r => setTimeout(r, 450));
+          fetchedSlots = previewSlots.map(s => ({ ...s }));
+        } else {
+          const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
+          const data = await res.json();
+          if (data.status !== 'success') {
+            throw new Error(data.message || 'Could not load slots.');
+          }
+          fetchedSlots = data.slots || [];
+        }
+
+        state.slots = fetchedSlots;
+
+        // Validate current selection
+        if (state.selectedSlot) {
+          const updated = state.slots.find(s => s.id === state.selectedSlot.id);
+          if (!updated || updated.remaining <= 0) {
+            state.selectedSlot = null;
+          } else {
+            state.selectedSlot = updated;
+          }
+        }
+
+        // Default selectedDate to first date with available slots, or first date overall
+        const dates = getUniqueDates(state.slots);
+        if (!state.selectedDate || !dates.includes(state.selectedDate)) {
+          const firstOpen = state.slots.find(s => s.remaining > 0);
+          state.selectedDate = firstOpen ? firstOpen.date : (dates[0] || null);
+        }
+
+        updateHeroNextAvailable();
+        renderDatePills();
+        renderTimeSlots();
+        updateStep1SelectionUI();
+      } catch (err) {
+        document.getElementById('timeSlotsContainer').innerHTML =
+          `<div class="col-span-full text-center py-8 text-sm text-slate-500">Unable to load slots right now.</div>`;
+        showBookingAlert(err.message || 'Network error while fetching slots.', 'error');
+        document.getElementById('nextSlotText').textContent = 'Tap Book to check schedule';
+      } finally {
+        state.isLoadingSlots = false;
+        refreshBtn.disabled = false;
+        refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    function getUniqueDates(slots) {
+      const seen = new Set();
+      const dates = [];
+      slots.forEach(s => {
+        if (!seen.has(s.date)) {
+          seen.add(s.date);
+          dates.push(s.date);
+        }
+      });
+      return dates;
+    }
+
+    function updateHeroNextAvailable() {
+      const nextEl = document.getElementById('nextSlotText');
+      const nextOpen = state.slots.find(s => s.remaining > 0);
+      if (nextOpen) {
+        nextEl.textContent = `${nextOpen.date} · ${nextOpen.time.split('-')[0].trim()}`;
+      } else if (state.slots.length > 0) {
+        nextEl.textContent = 'All current slots full — check back soon';
+      } else {
+        nextEl.textContent = 'No slots scheduled yet';
+      }
+    }
+
+    function renderLoadingSkeletons() {
+      document.getElementById('datePillsContainer').innerHTML = `
+        <div class="skeleton h-14 w-32 rounded-2xl shrink-0"></div>
+        <div class="skeleton h-14 w-32 rounded-2xl shrink-0"></div>
+        <div class="skeleton h-14 w-32 rounded-2xl shrink-0"></div>
+      `;
+      document.getElementById('timeSlotsContainer').innerHTML = `
+        <div class="skeleton h-20 rounded-2xl"></div>
+        <div class="skeleton h-20 rounded-2xl"></div>
+        <div class="skeleton h-20 rounded-2xl"></div>
+        <div class="skeleton h-20 rounded-2xl"></div>
+      `;
+    }
+
+    function renderDatePills() {
+      const container = document.getElementById('datePillsContainer');
+      container.innerHTML = '';
+
+      const dates = getUniqueDates(state.slots);
+      if (dates.length === 0) return;
+
+      dates.forEach(date => {
+        const daySlots = state.slots.filter(s => s.date === date);
+        const totalRemaining = daySlots.reduce((sum, s) => sum + s.remaining, 0);
+        const isActive = state.selectedDate === date;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `shrink-0 min-h-[56px] px-4 py-2.5 rounded-2xl border text-left transition flex flex-col justify-center ${
+          isActive
+            ? 'bg-brand-600 border-brand-600 text-white shadow-sm shadow-brand-600/20'
+            : 'bg-slate-50 border-slate-200 text-slate-800 hover:border-brand-300'
+        }`;
+
+        btn.innerHTML = `
+          <span class="text-xs font-extrabold whitespace-nowrap">${escapeHtml(date)}</span>
+          <span class="text-[11px] font-semibold mt-0.5 ${isActive ? 'text-brand-100' : (totalRemaining > 0 ? 'text-brand-700' : 'text-slate-400')}">
+            ${totalRemaining > 0 ? `${totalRemaining} ${totalRemaining === 1 ? 'spot' : 'spots'} open` : 'Full'}
+          </span>
+        `;
+
+        btn.addEventListener('click', () => {
+          state.selectedDate = date;
+          renderDatePills();
+          renderTimeSlots();
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function renderTimeSlots() {
+      const container = document.getElementById('timeSlotsContainer');
+      container.innerHTML = '';
+
+      const daySlots = state.slots.filter(s => s.date === state.selectedDate);
+
+      if (daySlots.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-500">No slots available for this date.</div>`;
+        return;
+      }
+
+      daySlots.forEach(slot => {
+        const isFull = slot.remaining <= 0;
+        const isLow = slot.remaining === 1;
+        const isSelected = state.selectedSlot && state.selectedSlot.id === slot.id;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = isFull;
+
+        let cardStyle = 'bg-white border-slate-200 hover:border-brand-500 hover:bg-brand-50/40';
+        if (isFull) {
+          cardStyle = 'bg-slate-50 border-slate-200/70 opacity-60 cursor-not-allowed';
+        } else if (isSelected) {
+          cardStyle = 'bg-brand-50 border-brand-600 ring-2 ring-brand-600/20';
+        }
+
+        let badgeHtml = '';
+        if (isFull) {
+          badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-600 text-[11px] font-bold">Full</span>`;
+        } else if (isLow) {
+          badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Only 1 left</span>`;
+        } else {
+          badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-brand-100 text-brand-800 text-[11px] font-bold">${slot.remaining} spots left</span>`;
+        }
+
+        btn.className = `w-full min-h-[76px] p-4 rounded-2xl border-2 text-left transition flex flex-col justify-between gap-2 ${cardStyle}`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-sm font-bold text-slate-900">${escapeHtml(slot.time)}</span>
+            ${isSelected ? '<span class="w-5 h-5 rounded-full bg-brand-600 text-white flex items-center justify-center shrink-0"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>' : ''}
+          </div>
+          <div class="flex items-center justify-between w-full">
+            ${badgeHtml}
+            <span class="text-[11px] text-slate-400 font-medium">30 min</span>
+          </div>
+        `;
+
+        btn.addEventListener('click', () => {
+          state.selectedSlot = slot;
+          clearBookingAlert();
+          renderTimeSlots();
+          updateStep1SelectionUI();
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function updateStep1SelectionUI() {
+      const desktopBtn = document.getElementById('step1ContinueDesktop');
+      const mobileBtn = document.getElementById('step1ContinueMobile');
+      const mobileText = document.getElementById('mobileSelectedSlotText');
+
+      if (state.selectedSlot) {
+        desktopBtn.disabled = false;
+        mobileBtn.disabled = false;
+        mobileText.textContent = `${state.selectedSlot.date} · ${state.selectedSlot.time}`;
+      } else {
+        desktopBtn.disabled = true;
+        mobileBtn.disabled = true;
+        mobileText.textContent = 'Select a slot above';
+      }
+    }
+
+    // =========================================================
+    // STEP 2 & STEP 3 FORM + BOOKING SUBMISSION
+    // =========================================================
+    document.getElementById('experiencePills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.exp-pill');
+      if (!btn) return;
+      state.experience = btn.dataset.exp;
+
+      document.querySelectorAll('.exp-pill').forEach(p => {
+        const active = p.dataset.exp === state.experience;
+        p.className = active
+          ? 'exp-pill min-h-[44px] px-2 py-2 rounded-xl border-2 border-brand-600 bg-brand-50 text-brand-800 text-xs font-bold transition'
+          : 'exp-pill min-h-[44px] px-2 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-xs font-bold transition';
+      });
+    });
+
+    document.getElementById('riderDetailsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      goToBookingStep(3);
+    });
+
+    function populateStep3Summary() {
+      const name = document.getElementById('riderName').value.trim();
+      const phone = document.getElementById('riderPhone').value.trim();
+      const email = document.getElementById('riderEmail').value.trim();
+
+      document.getElementById('summaryDateTime').textContent = `${state.selectedSlot.date} · ${state.selectedSlot.time}`;
+      document.getElementById('summaryRider').textContent = name;
+      document.getElementById('summaryContact').textContent = `${email} · ${phone}`;
+      document.getElementById('summaryExp').textContent = state.experience;
+    }
+
+    async function submitBooking() {
+      clearBookingAlert();
+
+      const consentResearch = document.getElementById('consentResearch').checked;
+      const consentSafety = document.getElementById('consentSafety').checked;
+
+      if (!consentResearch || !consentSafety) {
+        showBookingAlert('Please check both consent boxes before confirming your free booking.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('confirmBookingBtn');
+      const btnText = document.getElementById('confirmBtnText');
+      const spinner = document.getElementById('confirmSpinner');
+
+      btn.disabled = true;
+      btnText.textContent = 'Confirming Slot...';
+      spinner.classList.remove('hidden');
+
+      const name = document.getElementById('riderName').value.trim();
+      const phone = document.getElementById('riderPhone').value.trim();
+      const email = document.getElementById('riderEmail').value.trim();
+      const extraNotes = document.getElementById('riderNotes').value.trim();
+      const combinedNotes = extraNotes
+        ? `Experience: ${state.experience} | Notes: ${extraNotes}`
+        : `Experience: ${state.experience}`;
+
+      const payload = {
+        slotId: state.selectedSlot.id,
+        name,
+        phone,
+        email,
+        notes: combinedNotes
+      };
+
+      try {
+        let data;
+
+        if (IS_PREVIEW_MODE) {
+          await new Promise(r => setTimeout(r, 700));
+          const target = previewSlots.find(s => s.id === payload.slotId);
+          if (!target || target.remaining <= 0) {
+            data = { status: 'full', message: 'Sorry, that slot just filled up! Please pick another time.' };
+          } else {
+            target.booked += 1;
+            target.remaining = Math.max(0, target.capacity - target.booked);
+            data = {
+              status: 'success',
+              booking: {
+                bookingId: 'ES-' + Math.floor(100000 + Math.random() * 900000),
+                slotId: target.id,
+                date: target.date,
+                time: target.time,
+                name: payload.name
+              }
+            };
+          }
+        } else {
+          // Exact Google Apps Script contract (text/plain avoids CORS OPTIONS preflight)
+          const res = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          data = await res.json();
+        }
+
+        if (data.status === 'success') {
+          state.lastConfirmedBooking = data.booking;
+          renderBoardingPass(data.booking);
+
+          // Reset booking form & reload live slots in background
+          document.getElementById('riderDetailsForm').reset();
+          document.getElementById('consentResearch').checked = false;
+          document.getElementById('consentSafety').checked = false;
+          state.selectedSlot = null;
+          state.bookingStep = 1;
+          loadSlots();
+
+          navigateTo('pass');
+        } else if (data.status === 'full') {
+          state.selectedSlot = null;
+          goToBookingStep(1);
+          showBookingAlert(data.message || 'That slot just filled up! Please choose another time.', 'error');
+          await loadSlots();
+        } else {
+          showBookingAlert(data.message || 'Could not complete your booking. Please try again.', 'error');
+        }
+      } catch (err) {
+        showBookingAlert('Network error while booking. Please check your connection and try again.', 'error');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Confirm Free Booking';
+        spinner.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // BOARDING PASS, CLIPBOARD & .ICS CALENDAR GENERATOR
+    // =========================================================
+    function renderBoardingPass(booking) {
+      document.getElementById('passBookingId').textContent = booking.bookingId;
+      document.getElementById('passRiderName').textContent = booking.name;
+      document.getElementById('passDate').textContent = booking.date;
+      document.getElementById('passTime').textContent = booking.time;
+    }
+
+    function copyBookingId() {
+      const id = document.getElementById('passBookingId').textContent.trim();
+      const tempInput = document.createElement('textarea');
+      tempInput.value = id;
+      tempInput.setAttribute('readonly', '');
+      tempInput.style.position = 'absolute';
+      tempInput.style.left = '-9999px';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${id} to clipboard`);
+      } catch (err) {
+        showToast('Press Ctrl+C to copy your ID');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function downloadCalendarInvite() {
+      const b = state.lastConfirmedBooking;
+      if (!b) return;
+
+      // Parse date & time strings into a valid ICS DTSTART / DTEND
+      const { dtStart, dtEnd } = parseSlotToIcsDates(b.date, b.time);
+      const uid = `${b.bookingId}@voltcampus-study`;
+      const nowStamp = formatIcsDate(new Date());
+
+      const icsLines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//VoltCampus//E-Scooter Research Study//EN',
+        'CALSCALE:GREGORIAN',
+        'BEGIN:VEVENT',
+        `UID:${uid}`,
+        `DTSTAMP:${nowStamp}`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        `SUMMARY:Free E-Scooter Test Ride (${b.bookingId})`,
+        `DESCRIPTION:Rider: ${b.name}\\nBooking ID: ${b.bookingId}\\nPlease arrive 5 minutes early with closed-toe shoes and a photo ID. Helmet provided on-site.`,
+        'LOCATION:Engineering Quad - South Plaza (VoltCampus Research Canopy)',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `escooter-ride-${b.bookingId}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Calendar invite (.ics) downloaded');
+    }
+
+    function parseSlotToIcsDates(dateStr, timeStr) {
+      // Example: "Dec 15, 2026" and "09:30 AM - 10:00 AM"
+      const parts = timeStr.split('-').map(p => p.trim());
+      const startDate = new Date(`${dateStr} ${parts[0] || '09:00 AM'}`);
+      let endDate = parts[1] ? new Date(`${dateStr} ${parts[1]}`) : new Date(startDate.getTime() + 30 * 60000);
+
+      if (isNaN(startDate.getTime())) {
+        const fallback = new Date();
+        fallback.setDate(fallback.getDate() + 1);
+        fallback.setHours(9, 0, 0, 0);
+        return {
+          dtStart: formatIcsDate(fallback),
+          dtEnd: formatIcsDate(new Date(fallback.getTime() + 30 * 60000))
+        };
+      }
+      if (isNaN(endDate.getTime())) {
+        endDate = new Date(startDate.getTime() + 30 * 60000);
+      }
+
+      return {
+        dtStart: formatIcsDate(startDate),
+        dtEnd: formatIcsDate(endDate)
+      };
+    }
+
+    function formatIcsDate(d) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+    }
+
+    // =========================================================
+    // UI HELPERS (ALERTS, MODAL, FAQ, TOAST)
+    // =========================================================
+    function showBookingAlert(message, type = 'error') {
+      const el = document.getElementById('bookingAlert');
+      el.className = type === 'error'
+        ? 'rounded-2xl p-4 text-sm font-medium border bg-rose-50 border-rose-200 text-rose-800 flex items-start gap-3'
+        : 'rounded-2xl p-4 text-sm font-medium border bg-brand-50 border-brand-200 text-brand-800 flex items-start gap-3';
+      el.innerHTML = `
+        <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>${escapeHtml(message)}</span>
+      `;
+      el.classList.remove('hidden');
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearBookingAlert() {
+      const el = document.getElementById('bookingAlert');
+      el.classList.add('hidden');
+      el.innerHTML = '';
+    }
+
+    function openSafetyModal() {
+      const modalBody = document.getElementById('safetyModalBody');
+      if (!modalBody.innerHTML.trim()) {
+        modalBody.innerHTML = document.getElementById('safetyContentSource').innerHTML;
+      }
+      document.getElementById('safetyModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeSafetyModal() {
+      document.getElementById('safetyModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-[-8px]');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-8px]');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // FAQ Accordion
+    document.querySelectorAll('.faq-trigger').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const content = btn.nextElementSibling;
+        const icon = btn.querySelector('.faq-icon');
+        const isOpen = !content.classList.contains('hidden');
+        content.classList.toggle('hidden', isOpen);
+        icon.classList.toggle('rotate-180', !isOpen);
+        btn.setAttribute('aria-expanded', String(!isOpen));
+      });
+    });
+
+    // Refresh Button
+    document.getElementById('refreshSlotsBtn').addEventListener('click', loadSlots);
+
+    // Preview Mode Banner
+    if (IS_PREVIEW_MODE) {
+      document.getElementById('previewBanner').classList.remove('hidden');
+    }
+    document.getElementById('dismissPreviewBtn').addEventListener('click', () => {
+      document.getElementById('previewBanner').classList.add('hidden');
+    });
+
+    // =========================================================
+    // SCROLL-LINKED E-SCOOTER "ZOOP OUT" ANIMATION
+    // =========================================================
+    (function initScooterScrollAnimation() {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReducedMotion) return;
+
+      const scooterGroup = document.getElementById('heroScooterGroup');
+      const wheelRear = document.getElementById('wheelRear');
+      const wheelFront = document.getElementById('wheelFront');
+      const speedLines = document.getElementById('scooterSpeedLines');
+      const roadDashes = document.getElementById('heroRoadDashes');
+      const zipHint = document.getElementById('scrollZipHint');
+
+      if (!scooterGroup) return;
+
+      let ticking = false;
+      const MAX_SCROLL = 380; // px over which the scooter accelerates off-screen
+
+      function updateScooterFrame() {
+        ticking = false;
+        if (state.currentView !== 'home') return;
+
+        const scrollY = Math.max(0, window.scrollY || window.pageYOffset);
+        const progress = Math.min(1, scrollY / MAX_SCROLL);
+
+        // Accelerating ease-in curve for a snappy takeoff feel
+        const eased = Math.pow(progress, 1.85);
+
+        // Horizontal travel off the right edge + sporty takeoff tilt
+        const translateX = eased * 430;
+        const tiltDeg = -3.8 * Math.min(1, progress * 1.4);
+        scooterGroup.style.transform = `translate3d(${translateX}px, 0, 0) rotate(${tiltDeg}deg)`;
+
+        // Spin both wheels proportionally to horizontal travel
+        const wheelDeg = eased * 980;
+        wheelRear.style.transform = `rotate(${wheelDeg}deg)`;
+        wheelFront.style.transform = `rotate(${wheelDeg}deg)`;
+
+        // Fade in & stretch trailing speed lines behind the scooter
+        const lineOpacity = progress > 0.03 ? Math.min(1, progress * 2.2) * (1 - Math.max(0, (progress - 0.78) * 4.5)) : 0;
+        const lineScaleX = 0.6 + eased * 1.35;
+        speedLines.style.opacity = lineOpacity.toFixed(3);
+        speedLines.style.transform = `translate3d(${translateX * 0.62}px, 0, 0) scaleX(${lineScaleX.toFixed(3)})`;
+
+        // Gentle parallax shift on road lane dashes
+        const dashShift = -eased * 85;
+        roadDashes.style.transform = `translate3d(${dashShift}px, 0, 0)`;
+
+        // Fade out the "Scroll to see it zip" hint once user starts scrolling
+        if (zipHint) {
+          zipHint.style.opacity = scrollY > 18 ? '0' : '1';
+        }
+      }
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          window.requestAnimationFrame(updateScooterFrame);
+          ticking = true;
+        }
+      }, { passive: true });
+
+      // Ensure initial parked frame is set cleanly
+      updateScooterFrame();
+    })();
+
+    // =========================================================
+    // INITIALIZE APP
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      navigateTo('home');
+      goToBookingStep(1);
+      loadSlots();
+    });
+  </script>
+</body>
+</html>
