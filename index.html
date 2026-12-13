@@ -226,19 +226,19 @@
   <header id="mainHeader" class="fixed top-0 left-0 right-0 z-40 backdrop-blur-md border-b header-dark">
     <div class="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
       <!-- Brand Logo -->
-      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2 text-left group focus:outline-none shrink-0">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shadow-sm shadow-brand-700/30 group-hover:bg-brand-600 transition">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <circle cx="6" cy="18" r="2.5"/>
-            <circle cx="18" cy="18" r="2.5"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 18H13l2.5-9.5H18M13 8.5h-2.5"/>
-          </svg>
-        </div>
-        <div class="leading-tight">
-          <div class="brand-title text-xs sm:text-sm font-extrabold tracking-tight">Dept of Civil Engineering</div>
-          <div class="brand-sub text-[10px] sm:text-[11px] font-medium hidden xs:block sm:block">E-Scooter Test Ride</div>
-        </div>
-      </button>
+   <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2 text-left group focus:outline-none shrink-0">
+  <div class="w-14 h-14 sm:w-14 sm:h-14 rounded-xl  p-1 flex items-center justify-center  group-hover:opacity-90 transition overflow-hidden">
+    <img 
+      src="/logo.png" 
+      alt="IIT Hyderabad Logo" 
+      class="w-full h-full object-contain"
+    />
+  </div>
+  <div class="leading-tight">
+    <div class="brand-title text-xs sm:text-sm font-extrabold tracking-tight">Dept of Civil Engineering</div>
+    <div class="brand-sub text-[10px] sm:text-[11px] font-medium hidden xs:block sm:block">E-Scooter Test Ride</div>
+  </div>
+</button>
 
       <!-- Responsive Navigation Links (Visible on Mobile & Desktop without overflow) -->
       <nav class="flex items-center gap-1 sm:gap-1.5" aria-label="Primary Navigation">
